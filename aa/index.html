@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tamga: Bozkırın Sesi</title>
+    <style>
+        /* --- YÜKSEK KALİTE ARKA PLAN --- */
+        body {
+            /* Senin ekleyeceğin arkaplan.jpg burada çalışır */
+            background-image: url('arkaplan.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: sans-serif;
+            overflow: hidden;
+        }
+
+        /* Arka planı çok hafif karartarak kartı ön plana çıkarma filtresi */
+        .arkaplan-filtresi {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 10, 10, 0.75); /* Karartma seviyesini buradan ayarlayabilirsin */
+            backdrop-filter: blur(5px); /* Hafif bulanıklık efekti */
+            z-index: -1;
+        }
+
+        /* --- 3D SAHNE VE KART --- */
+        .kart-sahnesi {
+            width: 320px; /* Kartı biraz daha büyüttük */
+            height: 480px;
+            perspective: 1500px; /* Pürüzsüz derinlik */
+            margin-bottom: 50px;
+            z-index: 10;
+        }
+
+        .kart {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            /* Bekleme halindeki animasyon */
+            animation: havadaAsili 4s ease-in-out infinite; 
+        }
+
+        /* Kartın sabit dururken hafifçe süzülmesi (Nefes alma efekti) */
+        @keyframes havadaAsili {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* --- İPEKSİ AÇILIŞ VE KAPANIŞ ANİMASYONLARI --- */
+        /* TranslateZ(150px) kartın ekrana doğru yaklaşarak dönmesini sağlar */
+        .kart.acik {
+            animation: ipeksiAcilis 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        @keyframes ipeksiAcilis {
+            0% { transform: rotateY(0deg) translateZ(0px); box-shadow: 0 10px 20px rgba(0,0,0,0.8); }
+            50% { 
+                transform: rotateY(90deg) translateZ(150px) rotateZ(3deg); 
+                box-shadow: 0 0 60px rgba(241, 196, 15, 0.9); /* Altın parlama */
+            }
+            100% { transform: rotateY(180deg) translateZ(0px); box-shadow: 0 15px 30px rgba(0,0,0,0.8); }
+        }
+
+        .kart.kapali {
+            animation: ipeksiKapanis 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        @keyframes ipeksiKapanis {
+            0% { transform: rotateY(180deg) translateZ(0px); }
+            50% { 
+                transform: rotateY(90deg) translateZ(100px) rotateZ(-3deg); 
+                box-shadow: 0 0 30px rgba(255, 255, 255, 0.3); 
+            }
+            100% { transform: rotateY(0deg) translateZ(0px); }
+        }
+
+        /* --- KART YÜZEYLERİ --- */
+        .kart-yuzu {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 18px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.9);
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .kart-arka {
+            background-color: #111;
+        }
+
+        .kart-on {
+            background-color: #111;
+            transform: rotateY(180deg);
+        }
+
+        /* Yüklenen görsellerin (ön ve arka) karta tam oturması */
+        .kart-yuzu img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none; /* Resimlerin sürüklenmesini engeller */
+        }
+
+        /* --- BUTON TASARIMI --- */
+        button {
+            background: linear-gradient(135deg, #f1c40f, #d35400);
+            color: #111;
+            border: none;
+            padding: 18px 50px;
+            font-size: 20px;
+            font-weight: 900;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.5), inset 0 2px 2px rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+        }
+
+        button:active {
+            transform: translateY(4px) scale(0.98);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        button:disabled {
+            background: #444;
+            color: #777;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="arkaplan-filtresi"></div>
+
+    <audio id="efekt-sesi" src="ses.mp3" preload="auto"></audio>
+
+    <div class="kart-sahnesi">
+        <div class="kart" id="oyun-karti">
+            
+            <div class="kart-yuzu kart-arka">
+                <img src="kart_arka.jpg" alt="Kart Arkası">
+            </div>
+            
+            <div class="kart-yuzu kart-on">
+                <img id="kart-resmi" src="" alt="Olay Kartı">
+            </div>
+
+        </div>
+    </div>
+
+    <button id="cek-buton" onclick="kartCek()">Olay Çek</button>
+
+    <script>
+        const toplamKart = 15;
+        let cekilenKartlar = [];
+        
+        const kartObjesi = document.getElementById('oyun-karti');
+        const imgElementi = document.getElementById('kart-resmi');
+        const buton = document.getElementById('cek-buton');
+
+        function sesCal() {
+            const ses = document.getElementById('efekt-sesi');
+            ses.currentTime = 0;
+            ses.play().catch(e => console.log("Ses oynatma hatası engellendi."));
+        }
+
+        function kartCek() {
+            if (cekilenKartlar.length === toplamKart) {
+                alert("Bozkır sustu. Destedeki tüm kartlar bitti!");
+                return;
+            }
+
+            // İşlem bitene kadar butonu kilitle
+            buton.disabled = true;
+            buton.innerText = "Yükleniyor...";
+
+            // 1. Durum: Kart zaten açıksa, önce kapat
+            if (kartObjesi.classList.contains('acik')) {
+                kartObjesi.className = 'kart kapali'; // Kapanış animasyonu
+                sesCal();
+                
+                // Kapanma süresi (600ms) bitince yeni kartı hazırla
+                setTimeout(() => {
+                    yeniKartHazirlaVeAc();
+                }, 600);
+            } 
+            // 2. Durum: Kart kapalıysa doğrudan yeni kartı hazırla
+            else {
+                yeniKartHazirlaVeAc();
+            }
+        }
+
+        function yeniKartHazirlaVeAc() {
+            // Rastgele sayıyı seç
+            let rastgeleSayi;
+            do {
+                rastgeleSayi = Math.floor(Math.random() * toplamKart) + 1;
+            } while (cekilenKartlar.includes(rastgeleSayi));
+            
+            // TAKILMAYI ÖNLEYEN SİHİR: Görseli arka planda önbelleğe al (Preload)
+            const onbellekResim = new Image();
+            onbellekResim.src = "kart" + rastgeleSayi + ".jpg";
+            
+            // Resim tamamen indirildiğinde animasyonu başlat
+            onbellekResim.onload = function() {
+                cekilenKartlar.push(rastgeleSayi);
+                imgElementi.src = onbellekResim.src;
+
+                // Animasyonu tetikle
+                kartObjesi.className = 'kart acik';
+                sesCal();
+
+                // Animasyon sürerken butonda yazacak metin
+                buton.innerText = "Kader Yazılıyor...";
+
+                // Animasyon bittiğinde (800ms) butonu aç
+                setTimeout(() => {
+                    buton.disabled = false;
+                    buton.innerText = "Olay Çek";
+                }, 800);
+            };
+        }
+    </script>
+
+</body>
+</html>
